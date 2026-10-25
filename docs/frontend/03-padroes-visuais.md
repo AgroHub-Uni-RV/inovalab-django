@@ -1,5 +1,10 @@
 # Padrões visuais compartilhados
 
+Atualização de 25/10/2026: a escala de desktop do painel interno foi compactada
+em [Escala compacta do painel](23-escala-compacta-painel.md). As medidas abaixo
+registram a escala original, ainda utilizada no login e nas páginas públicas.
+Os arquivos compartilhados atuais ficam em `inovalab_app/static/inovalab_app/shared/`.
+
 A solicitação de padronização parte da margem lateral maior em Banners. A página limitava o conteúdo a 1160 px, enquanto os demais módulos usavam 1436 px. Existiam também medidas próprias nos contadores de Banners/Usuários e um estilo de formulário que acrescentava borda e padding aos filtros de Materiais.
 
 Esta entrega consolida a apresentação existente dos módulos, perfil, Dashboard, páginas públicas e login. Mantém a composição e as cores das referências locais, com seus dados e ações atuais. As logos continuam reservadas para inclusão futura pelo responsável. A manutenção técnica avançada no Django Admin mantém sua apresentação própria.

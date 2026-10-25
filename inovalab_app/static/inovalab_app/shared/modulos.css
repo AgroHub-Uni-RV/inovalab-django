@@ -106,7 +106,7 @@
 .legacy-page dt { font-weight:600; }
 .legacy-page dd { margin:0; overflow-wrap:anywhere; white-space:normal; }
 .legacy-page small, .field-help { display:block; font-size:var(--font-small); line-height:var(--line-body); color:#707070; margin-top:var(--space-2); }
-.account-heading { display:flex; gap:var(--space-5); align-items:center; margin:var(--space-8) 0; }
+.account-heading { display:flex; flex-wrap:wrap; gap:var(--space-5); align-items:center; margin:var(--space-8) 0; }
 .account-heading .avatar { width:68px; height:68px; display:flex; align-items:center; justify-content:center; font-size:var(--font-title); background:var(--navy); color:white; }
 .account-username { display:block; margin-top:var(--space-2); color:#777; }
 .account-details { display:grid; grid-template-columns:180px minmax(0,1fr); gap:var(--space-4); }
@@ -472,4 +472,17 @@
   .panel-page .stat-icon .icon { width:40px; height:40px; }
   .panel-page .material-thumbnail { width:60px; height:60px; }
   .panel-page .banner-thumbnail { width:224px; height:56px; }
+  /* Os quatro indicadores cabem no notebook sem herdar a quebra em 1350px. */
+  .tasks-page .statistics { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:var(--space-8); }
+  .tasks-page .stat-card { min-height:96px; padding:var(--space-4); gap:var(--space-4); }
+  .tasks-page .stat-icon { width:48px; height:48px; }
+  .tasks-page .stat-icon .icon { width:32px; height:32px; }
+  .tasks-page .stat-copy h2 { font-size:var(--font-section-compact); margin-bottom:var(--space-2); }
+  .tasks-page .stat-copy strong { font-size:var(--font-stat-compact); }
+  @container(max-width:699px) {
+    .tasks-page .statistics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @container(max-width:450px) {
+    .tasks-page .statistics { grid-template-columns:minmax(0,1fr); }
+  }
 }
