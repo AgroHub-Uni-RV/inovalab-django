@@ -112,3 +112,36 @@ h1, h2, h3 { line-height:var(--line-heading); }
     --page-bottom:32px;
   }
 }
+/* Densidade do painel em desktop, próxima à referência com zoom de 80%.
+   O escopo no body preserva login, páginas institucionais e leitura móvel. */
+@media(min-width:761px) {
+  .panel-page {
+    --font-small:11px;
+    --font-label:12px;
+    --font-body:13px;
+    --font-section:16px;
+    --font-section-compact:15px;
+    --font-title:23px;
+    --font-title-compact:20px;
+    --font-display:32px;
+    --font-stat:44px;
+    --font-stat-compact:38px;
+    --font-error:64px;
+    --space-2:6px;
+    --space-3:10px;
+    --space-4:12px;
+    --space-5:16px;
+    --space-6:20px;
+    --space-8:26px;
+    --space-10:32px;
+    --space-12:38px;
+    --space-16:52px;
+    --radius-small:6px;
+    --radius-control:10px;
+    --radius-card:10px;
+    --page-gutter:26px;
+    --page-top:52px;
+    --page-bottom:38px;
+    --control-height:44px;
+  }
+}

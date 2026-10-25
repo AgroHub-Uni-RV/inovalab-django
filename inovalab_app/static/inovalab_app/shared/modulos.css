@@ -462,3 +462,14 @@
   .public-header { gap:var(--space-3); }
   .public-brand-slot { width:100px; }
 }
+@media(min-width:761px) {
+  .panel-page .primary-button .icon { width:24px; height:24px; }
+  .panel-page .filter-field { width:220px; }
+  .panel-page .filter-field.search-field { width:376px; }
+  .panel-page .month-field { width:176px; }
+  .panel-page .stat-card { min-height:112px; }
+  .panel-page .stat-icon { width:64px; height:64px; }
+  .panel-page .stat-icon .icon { width:40px; height:40px; }
+  .panel-page .material-thumbnail { width:60px; height:60px; }
+  .panel-page .banner-thumbnail { width:224px; height:56px; }
+}

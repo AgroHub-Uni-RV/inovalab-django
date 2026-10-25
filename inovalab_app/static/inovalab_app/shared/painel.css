@@ -34,8 +34,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   outline-offset:4px;
 }
 .icon {
-  width:24px;
-  height:24px;
+  width:var(--icon-size,24px);
+  height:var(--icon-size,24px);
   flex-shrink:0;
 }
 .admin-shortcuts {
@@ -1059,4 +1059,23 @@ main {
   .calendar-scroll, .dashboard-personal .calendar-scroll {
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
+}
+@media(min-width:761px) {
+  .panel-page { --icon-size:20px; }
+  .panel-page .topbar { height:60px; }
+  .panel-page .bell .icon { width:22px; height:22px; }
+  .panel-page .topbar .avatar { width:26px; height:26px; }
+  .panel-page .profile-copy { max-width:200px; }
+  .panel-page .profile-menu summary > .icon { width:16px; height:16px; }
+  .panel-page main { min-height:calc(100vh - 164px); }
+  .panel-page .footer { min-height:104px; }
+  .panel-page .partner-slots span { width:88px; height:40px; }
+  .panel-page .dashboard-card,
+  .panel-page .dashboard .calendar-panel { height:504px; }
+  .panel-page .task-row { min-height:72px; border-left-width:9px; }
+  .panel-page .task-date .icon { width:24px; height:24px; }
+  .panel-page .booking-row { min-height:84px; }
+  .panel-page .booking-date { width:56px; min-height:72px; }
+  .panel-page .month-card { min-height:200px; }
+  .panel-page .month-days { grid-auto-rows:24px; }
 }
