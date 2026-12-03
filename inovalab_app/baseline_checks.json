@@ -3,6 +3,18 @@
     "agendaservico_material_valido": "CHECK (((material_gasto_gramas IS NULL AND material_proprio IS NULL) OR (material_gasto_gramas IS NULL AND material_proprio AND material_proprio IS NOT NULL) OR (material_gasto_gramas > '0' AND material_gasto_gramas IS NOT NULL AND NOT material_proprio AND material_proprio IS NOT NULL)))",
     "agendaservico_tipo_material_valido": "CHECK ((material_gasto_id IS NULL OR (NOT material_proprio AND material_proprio IS NOT NULL)))"
   },
+  "postgresql_18": {
+    "servico_status_valido": "CHECK (((status)::text = ANY (ARRAY[('disponivel'::character varying)::text, ('indisponivel'::character varying)::text])))",
+    "equipamento_status_valido": "CHECK (((status)::text = ANY (ARRAY[('disponivel'::character varying)::text, ('ocupado'::character varying)::text, ('indisponivel'::character varying)::text])))",
+    "material_status_valido": "CHECK (((status)::text = ANY (ARRAY[('disponivel'::character varying)::text, ('indisponivel'::character varying)::text])))",
+    "tarefa_status_valido": "CHECK (((status)::text = ANY (ARRAY[('demanda'::character varying)::text, ('criacao'::character varying)::text, ('avaliacao'::character varying)::text, ('concluido'::character varying)::text])))",
+    "agendaservico_situacao_valida": "CHECK (((situacao)::text = ANY (ARRAY[('pendente'::character varying)::text, ('confirmado'::character varying)::text, ('rejeitado'::character varying)::text])))",
+    "agendaequipamento_situacao_valida": "CHECK (((situacao)::text = ANY (ARRAY[('pendente'::character varying)::text, ('confirmado'::character varying)::text, ('rejeitado'::character varying)::text])))",
+    "agendavisita_situacao_valida": "CHECK (((situacao)::text = ANY (ARRAY[('pendente'::character varying)::text, ('confirmado'::character varying)::text, ('rejeitado'::character varying)::text])))",
+    "banner_status_valido": "CHECK (((status)::text = ANY (ARRAY[('ativo'::character varying)::text, ('inativo'::character varying)::text, ('agendado'::character varying)::text])))",
+    "banner_local_valido": "CHECK (((local)::text = ANY (ARRAY[('home'::character varying)::text, ('sobre'::character varying)::text])))",
+    "banner_periodo_valido": "CHECK ((((fim_exibicao > inicio_exibicao) AND (fim_exibicao IS NOT NULL) AND (inicio_exibicao IS NOT NULL) AND ((status)::text = 'agendado'::text)) OR ((fim_exibicao IS NULL) AND (inicio_exibicao IS NULL) AND ((status)::text = ANY (ARRAY[('ativo'::character varying)::text, ('inativo'::character varying)::text])))))"
+  },
   "sqlite": {
     "tarefa_tempo_nao_negativo": "CHECK (tempo_criacao >= 0)",
     "tarefa_relogio_coerente": "CHECK (((criacao_desde IS NOT NULL AND excluida_em IS NULL AND status = 'criacao') OR ((NOT (status = 'criacao') OR excluida_em IS NOT NULL) AND criacao_desde IS NULL)))",

@@ -82,6 +82,12 @@ def validate_existing_schema(connection):
         baseline_checks = baselines.get(connection.vendor)
         if baseline_checks is None:
             raise UpgradeError('A consolidação suporta somente SQLite e PostgreSQL.')
+        alternate_checks = {}
+        if adopted and connection.vendor == 'sqlite':
+            alternate_checks = baselines['sqlite_django52']
+        elif connection.vendor == 'postgresql' and connection.pg_version >= 180000:
+            # PostgreSQL 18 may print the text casts on individual array entries.
+            alternate_checks = baselines['postgresql_18']
         for model in models_to_check:
             table = model._meta.db_table
             columns = {field.name: field for field in connection.introspection.get_table_description(cursor, table)}
@@ -131,11 +137,8 @@ def validate_existing_schema(connection):
                 if not entry or not entry.get(kind):
                     raise UpgradeError(f'{table}: restrição ausente: {constraint.name}.')
                 if kind == 'check':
-                    accepted = {baseline_checks.get(constraint.name)}
-                    # Newly installed SQLite databases may use Django 5.2's boolean
-                    # syntax. Legacy adoption must match the frozen 6.1 schema.
-                    if adopted and connection.vendor == 'sqlite':
-                        accepted.add(baselines['sqlite_django52'].get(constraint.name, baseline_checks.get(constraint.name)))
+                    baseline = baseline_checks.get(constraint.name)
+                    accepted = {baseline, alternate_checks.get(constraint.name, baseline)}
                     if definitions.get(constraint.name) not in accepted:
                         raise UpgradeError(f'{table}: definição divergente: {constraint.name}.')
             for index in model._meta.indexes:
