@@ -1,0 +1,32 @@
+{% extends 'inovalab_app/notificacoes/base.html' %}
+{% block notifications %}
+<div class="notification-layout notification-sender">
+  <section class="notification-card" aria-labelledby="remetente">
+    <div class="notification-heading">
+      <h2 id="remetente">Conta remetente</h2>
+      <span class="badge{% if sender %} available{% endif %}">{% if sender %}Configurada{% else %}Pendente{% endif %}</span>
+    </div>
+    <p>Use o endereço da conta que enviará os e-mails. No Gmail, gere uma senha de app com a verificação em duas etapas ativada.</p>
+    <form method="post" class="notification-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="filter-field">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+      <div class="filter-field">
+        {{ form.senha.label_tag }}{{ form.senha }}{{ form.senha.errors }}
+        {% if sender %}<small>Uma senha está salva. Deixe em branco para mantê-la ou cole uma nova para substituí-la.</small>{% endif %}
+      </div>
+      <p>Servidor SMTP {{ smtp_host }}, porta {{ smtp_port }}, conexão STARTTLS.</p>
+      <div><button class="primary-button" type="submit">Salvar remetente</button></div>
+    </form>
+  </section>
+  <section class="notification-card" aria-labelledby="teste-envio">
+    <h2 id="teste-envio">Testar envio</h2>
+    <p>Envie uma mensagem de teste a um destinatário ativo usando a configuração salva.</p>
+    <form action="{% url 'notificacoes:test' %}" method="post" class="notification-form">
+      {% csrf_token %}
+      <div class="filter-field">{{ test_form.destinatario.label_tag }}{{ test_form.destinatario }}</div>
+      <div><button class="secondary-button" type="submit">Enviar teste</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

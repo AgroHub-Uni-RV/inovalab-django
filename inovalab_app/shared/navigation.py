@@ -25,6 +25,8 @@ def panel_navigation(request):
     if admin:
         routes.append(('Banners', 'conteudo:list', 'image'))
     routes.append(('Infraestrutura', 'catalogo:equipamentos-list', 'building'))
+    if admin:
+        routes.append(('Notificações', 'notificacoes:recipients', 'bell'))
     items = []
     for label, route, icon in routes:
         href = reverse(route)
@@ -36,7 +38,8 @@ def panel_navigation(request):
                            match.url_name in {'inicio', 'sobre', 'servicos', 'contato', 'regimento', 'calendario-funcionamento'})
         elif route == 'catalogo:equipamentos-list':
             current = bool(match and match.namespace == 'catalogo')
-        items.append({'label': label, 'href': href, 'icon': icon, 'current': current})
+        items.append({'label': label, 'href': href, 'icon': icon, 'current': current,
+                      'section_end': route == 'notificacoes:recipients'})
     identity = get_adapter().identity_context(request)
     if is_technical_admin(actor) and identity.get('users_url'):
         items.insert(4, {'label': 'Usuários', 'href': identity['users_url'], 'icon': 'users',

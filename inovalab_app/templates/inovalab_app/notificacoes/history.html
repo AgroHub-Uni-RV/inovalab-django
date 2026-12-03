@@ -1,0 +1,46 @@
+{% extends 'inovalab_app/notificacoes/base.html' %}
+{% block notifications %}
+<form method="get" class="filter-bar">
+  <div class="filter-field">
+    <label for="tipo-evento">Tipo de evento</label>
+    <select name="evento" id="tipo-evento">
+      <option value="">Todos os eventos</option>
+      {% for group, events in event_groups %}
+      <optgroup label="{{ group }}">
+        {% for code, label in events %}<option value="{{ code }}"{% if selected_kind == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="secondary-button" type="submit">Filtrar</button>
+</form>
+<section class="notification-card notification-history" aria-label="Atividades registradas">
+  {% for event in page_obj %}
+  <details class="notification-entry">
+    <summary>
+      <span><strong>{{ event.label }}</strong><small>{{ event.instante|date:"d/m/Y H:i" }}{% if event.ator %} · {{ event.ator }}{% endif %}</small></span>
+      <span class="notification-deliveries">
+        {% for state, count in event.delivery_counts.items %}<span>{{ state }} ({{ count }})</span>
+        {% empty %}<span>Sem destinatários</span>{% endfor %}
+      </span>
+    </summary>
+    {% if event.dados %}
+    <dl>{% for label, value in event.dados.items %}<div><dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd></div>{% endfor %}</dl>
+    {% endif %}
+    {% if event.delivery_counts %}
+    <ul class="notification-delivery-list">
+      {% for delivery in event.entregas.all %}
+      <li>{{ delivery.email }} · {{ delivery.get_estado_display }}{% if delivery.enviada_em %} em {{ delivery.enviada_em|date:"d/m/Y H:i" }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if 'Falhou' in event.delivery_counts %}
+    <form action="{% url 'notificacoes:retry' event.pk %}" method="post">
+      {% csrf_token %}<button class="secondary-button" type="submit">Recolocar falhas na fila</button>
+    </form>
+    {% endif %}
+  </details>
+  {% empty %}<p>Nenhum evento encontrado.</p>{% endfor %}
+</section>
+{% include 'inovalab_app/shared/pagination.html' %}
+{% endblock %}

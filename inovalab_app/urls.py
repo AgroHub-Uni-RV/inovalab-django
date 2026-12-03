@@ -20,6 +20,7 @@ urlpatterns = [
     path('tarefas/', include('inovalab_app.tarefas.urls')),
     path('agenda/', include('inovalab_app.agenda.urls')),
     path('materiais/', include('inovalab_app.materiais.urls')),
+    path('notificacoes/', include('inovalab_app.notificacoes.urls')),
     path('', include('inovalab_app.shared.urls')),
     path('', include('inovalab_app.conteudo.urls')),
 ]

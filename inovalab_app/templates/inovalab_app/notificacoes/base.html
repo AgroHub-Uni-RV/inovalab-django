@@ -1,0 +1,13 @@
+{% extends 'inovalab_app/catalogo/base.html' %}
+{% load static %}
+{% block title %}Notificações por e-mail{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'inovalab_app/notificacoes/painel.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Notificações por e-mail</h1></div>
+<nav class="module-tabs notification-tabs" aria-label="Notificações por e-mail">
+  <a href="{% url 'notificacoes:recipients' %}"{% if tab == 'recipients' %} aria-current="page"{% endif %}>Destinatários</a>
+  <a href="{% url 'notificacoes:history' %}"{% if tab == 'history' %} aria-current="page"{% endif %}>Histórico de eventos</a>
+  <a href="{% url 'notificacoes:sender' %}"{% if tab == 'sender' %} aria-current="page"{% endif %}>Configuração de envio</a>
+</nav>
+{% block notifications %}{% endblock %}
+{% endblock %}

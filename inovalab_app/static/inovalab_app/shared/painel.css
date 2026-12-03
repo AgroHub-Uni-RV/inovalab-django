@@ -191,7 +191,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   font-size:var(--font-body);
   font-weight:500;
 }
-.nav-item:nth-child(5),.nav-item:nth-child(8) {
+.nav-item:nth-child(5),.nav-item.nav-section-end {
   border-bottom:2px solid #ffffffce;
   border-radius:0;
 }

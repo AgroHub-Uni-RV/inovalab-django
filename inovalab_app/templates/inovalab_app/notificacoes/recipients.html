@@ -1,0 +1,61 @@
+{% extends 'inovalab_app/notificacoes/base.html' %}
+{% load static %}
+{% block notifications %}
+<div class="notification-layout">
+  <section class="notification-card" aria-labelledby="lista-destinatarios">
+    <div class="notification-heading">
+      <h2 id="lista-destinatarios">Destinatários cadastrados</h2>
+      <a class="secondary-button" href="{% url 'notificacoes:recipients' %}#destinatario">Novo destinatário</a>
+    </div>
+    <ul class="notification-recipients">
+      {% for item in recipients %}
+      <li><a href="{% url 'notificacoes:recipient' item.pk %}#destinatario"{% if recipient.pk == item.pk %} aria-current="page"{% endif %}>
+        <span>{{ item.email }}</span>
+        <small>{% if item.ativo %}Ativo{% else %}Pausado{% endif %}</small>
+      </a></li>
+      {% empty %}<li>Nenhum destinatário cadastrado.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="notification-card" aria-labelledby="destinatario">
+    <h2 id="destinatario">{% if recipient %}Editar destinatário{% else %}Novo destinatário{% endif %}</h2>
+    <form method="post" class="notification-form" data-notification-preferences>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="filter-field">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+      <label class="notification-check">{{ form.ativo }} {{ form.ativo.label }}</label>
+      <h3>Eventos deste destinatário</h3>
+      <p>Cada opção marcada gera um e-mail quando o evento ocorrer.</p>
+      {{ form.eventos.errors }}
+      <div class="notification-actions" data-notification-selection hidden>
+        <button class="secondary-button" type="button" data-select-events="all">Selecionar todos</button>
+        <button class="secondary-button" type="button" data-select-events="none">Desmarcar todos</button>
+      </div>
+      <div class="notification-event-groups">
+        {% for group, events in event_groups %}
+        <fieldset>
+          <legend>{{ group }}</legend>
+          {% for code, label in events %}
+          <label class="notification-check">
+            <input type="checkbox" name="eventos" value="{{ code }}"{% if code in selected_events %} checked{% endif %}>
+            {{ label }}
+          </label>
+          {% endfor %}
+        </fieldset>
+        {% endfor %}
+      </div>
+      <div class="notification-actions"><button class="primary-button" type="submit">Salvar destinatário</button></div>
+    </form>
+    {% if recipient %}
+    <details class="notification-delete">
+      <summary>Excluir destinatário</summary>
+      <form action="{% url 'notificacoes:delete' recipient.pk %}" method="post" class="notification-form">
+        {% csrf_token %}
+        <p>Excluir {{ recipient.email }} encerra os próximos envios para esse cadastro.</p>
+        <div><button class="secondary-button" type="submit">Confirmar exclusão</button></div>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+</div>
+<script src="{% static 'inovalab_app/notificacoes/preferencias.js' %}" defer></script>
+{% endblock %}
