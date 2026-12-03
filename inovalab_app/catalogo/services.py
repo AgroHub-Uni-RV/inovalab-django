@@ -9,6 +9,8 @@ from django.utils import timezone
 from inovalab_app.adapters.host import is_business_admin
 from inovalab_app.catalogo.models import Equipamento
 from inovalab_app.catalogo.equipment_photos import to_webp
+from inovalab_app.notificacoes.business_events import record_catalog_change
+from inovalab_app.notificacoes.events import record_event
 
 
 PUBLIC_FIELDS = {
@@ -29,6 +31,8 @@ def save_entry(*, actor, model, data: Mapping, instance=None):
     if instance is not None and not isinstance(instance, model):
         raise ValueError('O cadastro não pertence ao modelo informado.')
     entry = get_object_or_404(model.objects.select_for_update(), pk=instance.pk, excluido_em__isnull=True) if instance is not None else model()
+    before = {field: getattr(entry, field) for field in ('nome', 'descricao', 'status')}
+    previous_photo = entry.foto.name
     for field, value in data.items():
         if model is Equipamento and field == 'foto':
             if value is False or value == '':
@@ -43,6 +47,11 @@ def save_entry(*, actor, model, data: Mapping, instance=None):
         entry.nome = entry.nome.strip()
     entry.full_clean()
     entry.save()
+    changed_fields = {field for field, value in before.items() if value != getattr(entry, field)}
+    if instance is None:
+        record_catalog_change('equipamento', entry, actor, 'criar')
+    elif changed_fields or previous_photo != entry.foto.name:
+        record_catalog_change('equipamento', entry, actor, 'editar', changed_fields)
     return entry
 
 
@@ -54,6 +63,7 @@ def delete_equipment(*, actor, equipment_id):
     if equipment.excluido_em is None:
         equipment.excluido_em = timezone.now()
         equipment.save(update_fields=['excluido_em'])
+        record_catalog_change('equipamento', equipment, actor, 'excluir')
     return equipment
 
 
@@ -62,4 +72,6 @@ def restore_default_equipment(*, actor):
     if not is_business_admin(actor):
         raise PermissionDenied('Somente administradores podem restaurar os equipamentos padrão.')
     from inovalab_app.catalogo.initial_resources import seed_initial_resources
-    return seed_initial_resources(Equipamento, restore=True)
+    created = seed_initial_resources(Equipamento, restore=True)
+    record_event('equipamento.restaurar', actor=actor)
+    return created

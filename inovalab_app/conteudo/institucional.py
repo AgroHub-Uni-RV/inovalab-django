@@ -12,6 +12,7 @@ from inovalab_app.conteudo.selectors import published_banners
 from inovalab_app.conteudo.public_events import public_events_context
 from inovalab_app.catalogo.models import Equipamento
 from inovalab_app.catalogo.views import equipment_photo_response
+from inovalab_app.notificacoes.events import record_event
 
 
 def _page(request, template, local, **extra):
@@ -94,6 +95,7 @@ def contato(request):
                                    'Se o problema persistir, entre em contato por telefone ou e-mail.')
                 response_status = 400 if error.status in (400, 422) else 429 if error.status == 429 else 503
             else:
+                record_event('contato.criar', details={'Protocolo do contato': result['id']})
                 messages.success(request, 'Mensagem recebida pelo InovaLab. Nossa equipe retornará em breve.')
                 return redirect('conteudo:contato')
     for field in form:

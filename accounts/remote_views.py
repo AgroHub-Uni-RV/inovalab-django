@@ -14,6 +14,7 @@ from accounts.policies import can_access_panel, is_business_admin
 from accounts.remote_forms import (AgroHubPhotoForm, AgroHubProfileForm, PasswordResetConfirmForm,
                                    PasswordResetForm, RegisterForm)
 from accounts.remote_forms import RedactedHiddenInput
+from inovalab_app.notificacoes.events import record_event
 
 
 def add_api_errors(form, error):
@@ -43,6 +44,7 @@ def remote_profile(request, *, photo_form=None):
         except AgroHubError as error:
             add_api_errors(form, error)
         else:
+            record_event('conta.editar', actor=user)
             messages.success(request, 'Perfil atualizado com sucesso no AgroHub.')
             return redirect('accounts:home')
     return render(request, 'accounts/home.html', {'form': form, 'photo_form': photo_form or AgroHubPhotoForm(),
@@ -66,6 +68,7 @@ def update_photo(request):
         except AgroHubError as error:
             add_api_errors(form, error)
         else:
+            record_event('conta.foto', actor=request.user)
             messages.success(request, 'Foto atualizada com sucesso no AgroHub.')
             return redirect('accounts:home')
     return remote_profile(request, photo_form=form)
@@ -86,6 +89,7 @@ def register(request):
             add_api_errors(form, error)
         else:
             login(request, user, backend='accounts.backends.AgroHubBackend')
+            record_event('conta.criar', actor=user)
             return redirect('core:dashboard' if can_access_panel(user) else 'conteudo:inicio')
     return render(request, 'accounts/remote_form.html', {'form': form, 'title': 'Criar conta',
                   'intro': 'Cadastre sua conta no AgroHub para acessar o InovaLab.', 'button': 'Criar conta'})
@@ -139,6 +143,7 @@ def password_reset_confirm(request):
             except AgroHubError as error:
                 add_api_errors(form, error)
             else:
+                record_event('conta.redefinir')
                 logout(request)
                 messages.success(request, 'Senha atualizada. Entre com a nova senha do AgroHub.')
                 response = redirect('accounts:login')

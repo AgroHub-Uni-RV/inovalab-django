@@ -2,12 +2,15 @@ from datetime import datetime, timezone as dt_timezone
 from uuid import uuid4
 
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from inovalab_app.adapters.host import is_business_admin
 from inovalab_app.conteudo.models import Banner
 from inovalab_app.conteudo.uploads import validated_image
+from inovalab_app.notificacoes.business_events import record_catalog_change
+from inovalab_app.shared.database import is_sqlite_busy
 
 
 PUBLIC_FIELDS = ('titulo', 'texto_alternativo', 'status', 'local', 'ordem', 'inicio_exibicao', 'fim_exibicao')
@@ -37,6 +40,7 @@ def save_banner(*, actor, data, banner_id=None, expected_version=None, image=Non
     if unknown:
         raise ValidationError({name: 'Este campo não pode ser alterado.' for name in unknown})
     banner = _load(banner_id, expected_version) if banner_id is not None else Banner()
+    before = {name: getattr(banner, name) for name in PUBLIC_FIELDS}
     for name, value in data.items():
         if name == 'ordem' and type(value) is not int:
             raise ValidationError({'ordem': 'Informe uma ordem inteira não negativa.'})
@@ -57,17 +61,24 @@ def save_banner(*, actor, data, banner_id=None, expected_version=None, image=Non
         if content is not None:
             new_name = storage.save(f'banners/{uuid4().hex}.webp', content)
             banner.banner_img = new_name
-        if banner_id is None:
-            banner.save()
-        else:
-            values = {name: getattr(banner, name) for name in PUBLIC_FIELDS}
-            values.update(banner_img=banner.banner_img.name, versao=banner.versao)
-            changed = Banner.objects.filter(pk=banner.pk, versao=expected_version, excluido_em__isnull=True).update(**values)
-            if not changed:
-                raise BannerConflict('O banner foi alterado. Atualize a página antes de tentar novamente.')
-    except Exception:
+        with transaction.atomic():
+            if banner_id is None:
+                banner.save()
+                record_catalog_change('banner', banner, actor, 'criar')
+            else:
+                values = {name: getattr(banner, name) for name in PUBLIC_FIELDS}
+                changed_fields = {name for name, value in values.items() if value != before[name]}
+                values.update(banner_img=banner.banner_img.name, versao=banner.versao)
+                changed = Banner.objects.filter(pk=banner.pk, versao=expected_version, excluido_em__isnull=True).update(**values)
+                if not changed:
+                    raise BannerConflict('O banner foi alterado. Atualize a página antes de tentar novamente.')
+                if changed_fields or new_name:
+                    record_catalog_change('banner', banner, actor, 'editar', changed_fields)
+    except Exception as error:
         if new_name is not None:
             storage.delete(new_name)
+        if isinstance(error, OperationalError) and is_sqlite_busy(error):
+            raise BannerConflict('Os banners estão sendo alterados. Atualize a página e tente novamente.') from error
         raise
     return banner
 
@@ -75,8 +86,15 @@ def save_banner(*, actor, data, banner_id=None, expected_version=None, image=Non
 def delete_banner(*, actor, banner_id, expected_version):
     _require_admin(actor)
     banner = _load(banner_id, expected_version)
-    changed = Banner.objects.filter(pk=banner.pk, versao=expected_version, excluido_em__isnull=True).update(
-        excluido_em=timezone.now(), versao=expected_version + 1,
-    )
-    if not changed:
-        raise BannerConflict('O banner foi alterado. Atualize a página antes de tentar novamente.')
+    try:
+        with transaction.atomic():
+            changed = Banner.objects.filter(pk=banner.pk, versao=expected_version, excluido_em__isnull=True).update(
+                excluido_em=timezone.now(), versao=expected_version + 1,
+            )
+            if not changed:
+                raise BannerConflict('O banner foi alterado. Atualize a página antes de tentar novamente.')
+            record_catalog_change('banner', banner, actor, 'excluir')
+    except OperationalError as error:
+        if is_sqlite_busy(error):
+            raise BannerConflict('Os banners estão sendo alterados. Atualize a página e tente novamente.') from error
+        raise

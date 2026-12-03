@@ -170,7 +170,13 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
     },
+    'inovalab_notifications': {
+        'BACKEND': 'inovalab_app.notificacoes.mail.NotificationSMTPBackend',
+    },
 }
+INOVALAB_NOTIFICATIONS_KEY = os.environ.get('INOVALAB_NOTIFICATIONS_KEY', '')
+INOVALAB_NOTIFICATIONS_SMTP_HOST = os.environ.get('INOVALAB_NOTIFICATIONS_SMTP_HOST', 'smtp.gmail.com')
+INOVALAB_NOTIFICATIONS_SMTP_PORT = int(os.environ.get('INOVALAB_NOTIFICATIONS_SMTP_PORT') or '587')
 if not DEBUG:
     MAILERS['default']['OPTIONS'] = {
         'host': os.environ.get('DJANGO_EMAIL_HOST') or 'localhost',

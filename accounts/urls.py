@@ -1,7 +1,6 @@
-from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from accounts.views import AccountLoginView, home, profile_photo
+from accounts.views import AccountLoginView, AccountLogoutView, home, profile_photo
 from accounts.user_views import UserListView
 from accounts.remote_views import password_reset, password_reset_confirm, register, update_photo
 
@@ -17,5 +16,5 @@ urlpatterns = [
     path('perfil/foto/', update_photo, name='update-photo'),
     path('usuarios/', UserListView.as_view(), name='users'),
     path('usuarios/<int:pk>/foto/', profile_photo, name='photo'),
-    path('sair/', LogoutView.as_view(), name='logout'),
+    path('sair/', AccountLogoutView.as_view(), name='logout'),
 ]

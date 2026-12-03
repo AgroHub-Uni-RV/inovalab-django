@@ -1,7 +1,7 @@
 from urllib.parse import urljoin, urlsplit
 
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
@@ -17,12 +17,18 @@ from accounts.models import User
 from accounts.remote_forms import AgroHubLoginForm
 from accounts.remote_views import remote_profile
 from accounts.photos import profile_photo_response
+from inovalab_app.notificacoes.events import record_event
 
 
 class AccountLoginView(LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
     authentication_form = AgroHubLoginForm
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        record_event('conta.entrar', actor=self.request.user)
+        return response
 
     def get_success_url(self):
         if not can_access_panel(self.request.user):
@@ -40,6 +46,15 @@ class AccountLoginView(LoginView):
         return destination
 
 
+class AccountLogoutView(LogoutView):
+    def post(self, request, *args, **kwargs):
+        actor = request.user if request.user.is_authenticated else None
+        response = super().post(request, *args, **kwargs)
+        if actor is not None:
+            record_event('conta.sair', actor=actor)
+        return response
+
+
 @never_cache
 @login_required
 @require_http_methods(['GET', 'POST'])
@@ -52,6 +67,10 @@ def home(request: HttpRequest) -> HttpResponse:
         try:
             with transaction.atomic():
                 form.save(commit=False).save(update_fields=['username', 'first_name', 'last_name', 'foto'])
+                if set(form.changed_data) - {'foto'}:
+                    record_event('conta.editar', actor=request.user)
+                if 'foto' in form.changed_data:
+                    record_event('conta.foto', actor=request.user)
         except IntegrityError:
             form.add_error('username', 'Este nome de usuário já está em uso. Escolha outro.')
         else:

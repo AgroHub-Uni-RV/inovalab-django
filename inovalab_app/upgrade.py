@@ -95,6 +95,8 @@ def validate_existing_schema(connection):
                 expected_type = _type_family(db_field.get_internal_type())
                 if expected_type == 'DurationField' and not connection.features.has_native_duration_field:
                     expected_type = 'BigIntegerField'
+                if expected_type == 'UUIDField' and not connection.features.has_native_uuid_field:
+                    expected_type = 'CharField'
                 actual_type = _type_family(connection.introspection.get_field_type(column.type_code, column))
                 # SQLite stores all integer widths as INTEGER.
                 integer_width = connection.vendor == 'sqlite' and expected_type.endswith('IntegerField') and actual_type.endswith('IntegerField')

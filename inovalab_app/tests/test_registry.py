@@ -14,6 +14,11 @@ class ConsolidationRegistryTests(SimpleTestCase):
             'AgendaEquipamento': 'agenda_agendaequipamento',
             'AgendaVisita': 'agenda_agendavisita',
             'EventoAgendamento': 'agenda_eventoagendamento',
+            'DestinatarioNotificacao': 'inovalab_app_destinatarionotificacao',
+            'AssinaturaNotificacao': 'inovalab_app_assinaturanotificacao',
+            'RemetenteNotificacao': 'inovalab_app_remetentenotificacao',
+            'EventoNotificacao': 'inovalab_app_eventonotificacao',
+            'EntregaNotificacao': 'inovalab_app_entreganotificacao',
         }
         config = apps.get_app_config('inovalab_app')
         self.assertEqual({model.__name__: model._meta.db_table for model in config.get_models()}, expected)

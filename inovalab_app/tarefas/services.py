@@ -1,14 +1,17 @@
-import sqlite3
 from functools import wraps
 from datetime import datetime, timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import OperationalError, connection, transaction
+from django.db import OperationalError, transaction
+from django.db.models import F
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from inovalab_app.adapters.host import is_business_admin
 from inovalab_app.agenda.models import AgendaServico
+from inovalab_app.catalogo.models import Servico
+from inovalab_app.notificacoes.business_events import record_booking, record_task
+from inovalab_app.shared.database import is_sqlite_busy
 from inovalab_app.tarefas.models import EventoTarefa, StatusTarefa, Tarefa
 from inovalab_app.tarefas.selectors import visible_tasks
 from inovalab_app.tarefas.links import (
@@ -69,10 +72,14 @@ def _record(actor, task, action, before):
         tarefa=task, ator=actor, ator_nome=actor.username, acao=action,
         status_anterior=before.get('status', ''), status_novo=task.status, alteracoes=changes,
     )
+    record_task(action, task, actor, before, after)
 
 
 @transaction.atomic
-def _persist(actor, task, action, before, expected_version, links=None):
+def _persist(actor, task, action, before, expected_version, links=None, bookings=None):
+    if bookings is None:
+        bookings = _lock_references(task, before)
+    previous_execution = {booking.pk: booking.estado_execucao for booking in bookings}
     # Persist only on state changes; the browser advances the display locally.
     running = task.status == StatusTarefa.CRIACAO and task.excluida_em is None
     if task.criacao_desde is not None and not running:
@@ -91,6 +98,17 @@ def _persist(actor, task, action, before, expected_version, links=None):
     if links is not None:
         persist_links(task, links)
     _record(actor, task, action, before)
+    for booking in bookings:
+        previous = previous_execution[booking.pk]
+        current = booking.estado_execucao
+        if current == previous:
+            continue
+        if current == 'concluido':
+            record_booking('agenda.execucao_concluir', booking, actor)
+        elif previous == 'concluido':
+            record_booking('agenda.execucao_reabrir', booking, actor)
+        elif previous == 'aguardando_inicio' and current == 'em_execucao':
+            record_booking('agenda.execucao_iniciar', booking, actor)
     return task
 
 
@@ -110,19 +128,19 @@ def _busy_as_task_conflict(operation):
         try:
             return operation(*args, **kwargs)
         except OperationalError as error:
-            code = getattr(error.__cause__, 'sqlite_errorcode', 0)
-            if connection.vendor == 'sqlite' and (code & 255) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            if is_sqlite_busy(error):
                 raise TaskConflict('Os registros estão sendo alterados. Atualize e tente novamente.') from error
             raise
     return wrapped
 
 
-def _lock_references(task):
+def _lock_references(task, before):
     # Use the same service-row lock as approval/cancellation. No-op writes also
     # acquire the SQLite write lock before validation reads (select_for_update does not).
-    from inovalab_app.agenda.services import _lock_targets
-    if task.agendamento_servico_id is not None:
-        _lock_targets(('servico', task.agendamento_servico.servico_id))
+    booking_ids = {task.agendamento_servico_id, before.get('agendamento_servico')} - {None}
+    bookings = AgendaServico.objects.filter(pk__in=booking_ids)
+    Servico.objects.filter(pk__in=bookings.values('servico_id')).update(titulo=F('titulo'))
+    return list(bookings.select_related('servico'))
 
 
 @_busy_as_task_conflict
@@ -144,18 +162,22 @@ def save_task(*, actor, data, task_id=None, expected_version=None):
         setattr(task, name, value)
     apply_legacy_aliases(task, links, data)
     with transaction.atomic():
-        _lock_references(task)
+        bookings = _lock_references(task, before)
         if task.agendamento_servico_id is not None and task.agendamento_servico_id != before.get('agendamento_servico'):
             if not AgendaServico.objects.filter(pk=task.agendamento_servico_id, situacao='confirmado', cancelado_em__isnull=True).exists():
                 raise ValidationError({'agendamento_servico': 'Selecione um agendamento confirmado e não cancelado.'})
         lock_and_validate_links(links, before)
         task.full_clean()
         if task_id is None:
+            booking = bookings[0]
+            was_complete = booking.estado_execucao == 'concluido'
             task.save()
             persist_links(task, links)
             _record(actor, task, 'criar', before)
+            if was_complete:
+                record_booking('agenda.execucao_reabrir', booking, actor)
             return task
-        return _persist(actor, task, 'editar', before, expected_version, links=links)
+        return _persist(actor, task, 'editar', before, expected_version, links=links, bookings=bookings)
 
 
 def transition_task(*, actor, task_id, action, expected_version):

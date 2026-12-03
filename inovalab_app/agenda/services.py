@@ -1,4 +1,3 @@
-import sqlite3
 from collections.abc import Mapping
 from decimal import Decimal
 from datetime import date, time, datetime, timezone as dt_timezone
@@ -16,6 +15,8 @@ from inovalab_app.agenda.models import BOOKING_MODELS, AgendaVisita, EventoAgend
 from inovalab_app.agenda.policies import ADMIN_CANCEL_MESSAGE, can_access_agenda, can_create_booking, can_cancel_booking
 from inovalab_app.catalogo.models import Equipamento, Servico
 from inovalab_app.materiais.models import Material
+from inovalab_app.notificacoes.business_events import record_booking
+from inovalab_app.shared.database import is_sqlite_busy
 
 
 CATEGORY_MODELS = {'servico': Servico, 'equipamento': Equipamento}
@@ -36,8 +37,7 @@ def _busy_as_conflict(operation):
         try:
             return operation(*args, **kwargs)
         except OperationalError as error:
-            code = getattr(error.__cause__, 'sqlite_errorcode', 0)
-            if connection.vendor == 'sqlite' and (code & 255) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            if is_sqlite_busy(error):
                 raise BookingConflict('agenda_ocupada', 'A agenda está sendo alterada. Atualize e tente novamente.') from error
             raise
     return wrapped
@@ -114,6 +114,12 @@ def _record(actor, booking, action, before, actor_name=None):
                for name, value in _snapshot(booking).items() if before.get(name) != value}
     EventoAgendamento.objects.create(**{'agenda_' + booking.categoria: booking}, ator=actor, ator_nome=actor_name or actor.username,
                                     acao=action, alteracoes=changes)
+    kinds = {'criar': 'criar', 'editar': 'editar', 'aprovar': 'confirmar',
+             'rejeitar': 'recusar', 'cancelar': 'cancelar', 'realizar': 'realizar'}
+    if changes or action != 'editar':
+        record_booking('agenda.' + kinds[action], booking, actor, actor_label=actor_name)
+    if action == 'criar' and booking.situacao == 'confirmado':
+        record_booking('agenda.confirmar', booking, actor, actor_label=actor_name)
 
 
 def _persist_existing(booking, version):

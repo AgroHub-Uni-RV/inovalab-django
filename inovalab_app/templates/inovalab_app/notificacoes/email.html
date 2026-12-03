@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-br">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#f1f5fb;color:#17243b;font-family:Arial,sans-serif">
+  <div style="max-width:600px;margin:0 auto;padding:24px 12px">
+    <div style="background:#0a2e63;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0">
+      <strong style="font-size:22px">InovaLab</strong><br>
+      <span style="font-size:13px">Universidade de Rio Verde</span>
+    </div>
+    <div style="background:#fff;padding:24px;border:1px solid #dce5f1;border-radius:0 0 12px 12px;overflow-wrap:anywhere">
+      <h1 style="margin:0 0 12px;color:#0a2e63;font-size:23px">{{ title }}</h1>
+      <p style="margin:0 0 16px">{{ intro }}</p>
+      {% if details %}
+      <dl style="margin:0">
+        {% for label,value in details.items %}
+        <dt style="margin:14px 0 4px;font-weight:bold">{{ label }}</dt>
+        <dd style="margin:0">{{ value|linebreaksbr }}</dd>
+        {% endfor %}
+      </dl>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
