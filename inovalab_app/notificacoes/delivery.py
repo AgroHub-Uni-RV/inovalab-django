@@ -12,11 +12,16 @@ CLAIM_DURATION = timedelta(minutes=5)
 State = EntregaNotificacao.Estado
 
 
-def process_deliveries(limit):
+def delivery_scope(event_id=None):
+    deliveries = EntregaNotificacao.objects.all()
+    return deliveries if event_id is None else deliveries.filter(evento_id=event_id)
+
+
+def process_deliveries(limit, *, event_id=None):
     sender = get_sender()
     sender_password(sender)
     now = timezone.now()
-    due = EntregaNotificacao.objects.filter(disponivel_em__lte=now)
+    due = delivery_scope(event_id).filter(disponivel_em__lte=now)
     due.filter(estado=State.PROCESSANDO, tentativas__gte=MAX_ATTEMPTS).update(estado=State.FALHOU)
     ready = due.filter(Q(estado=State.PENDENTE) | Q(estado=State.PROCESSANDO, tentativas__lt=MAX_ATTEMPTS))
     candidates = list(ready.order_by('disponivel_em', 'pk').values_list('pk', 'tentativas')[:limit])

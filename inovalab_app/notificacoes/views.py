@@ -16,6 +16,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from inovalab_app.adapters.host import get_adapter, is_business_admin
 from inovalab_app.notificacoes.catalog import EVENT_GROUPS, EVENT_LABELS
+from inovalab_app.notificacoes.dispatch import dispatch_after_commit
 from inovalab_app.notificacoes.events import record_event
 from inovalab_app.notificacoes.forms import RecipientForm, SenderForm, TestEmailForm
 from inovalab_app.notificacoes.mail import SenderUnavailable, cipher, get_sender, send_notification, sender_password
@@ -118,6 +119,7 @@ def retry_event(request, pk):
         estado=EntregaNotificacao.Estado.PENDENTE, tentativas=0, disponivel_em=timezone.now(),
     )
     if count:
+        dispatch_after_commit(pk)
         messages.success(request, 'Envios com falha recolocados na fila.')
     return redirect('notificacoes:history')
 
@@ -146,6 +148,7 @@ def sender_settings(request):
                         pk=1, defaults={'email': email, 'segredo_cifrado': encrypted},
                     )
                     record_event('notificacao.remetente', actor=request.user)
+                    dispatch_after_commit()
         elif not sender or sender.email != email:
             form.add_error('senha', 'Informe a senha de app ao cadastrar ou trocar a conta remetente.')
         if not form.errors:

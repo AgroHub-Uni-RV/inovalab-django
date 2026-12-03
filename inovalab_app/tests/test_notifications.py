@@ -9,6 +9,7 @@ from django.db import transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from vercel.queue import RetryAfter
 
 from inovalab_app.agenda.services import review_booking, save_booking
 from inovalab_app.materiais.models import Material
@@ -16,6 +17,7 @@ from inovalab_app.notificacoes.delivery import process_deliveries
 from inovalab_app.notificacoes.events import record_event
 from inovalab_app.notificacoes.models import (AssinaturaNotificacao, DestinatarioNotificacao, EntregaNotificacao,
                                             EventoNotificacao, RemetenteNotificacao)
+from inovalab_app.notificacoes.vercel_worker import process_notifications
 from inovalab_app.tarefas.services import delete_task, set_task_status
 from inovalab_app.tests.agenda.helpers import service_data
 
@@ -207,3 +209,32 @@ class NotificationTests(TestCase):
         self.assertFalse(Material.objects.filter(pk=material.pk).exists())
         event = EventoNotificacao.objects.get(tipo='material.excluir')
         self.assertEqual(event.dados['Nome'], 'Polímero')
+
+    @override_settings(INOVALAB_NOTIFICATIONS_VERCEL=True)
+    def test_vercel_publishes_only_after_commit_with_subscribers(self):
+        self.subscribe('destino@example.test', 'agenda.criar')
+        with patch('inovalab_app.notificacoes.dispatch._publish') as publish:
+            with self.captureOnCommitCallbacks(execute=True):
+                event = record_event('agenda.criar')
+                record_event('agenda.cancelar')
+                with self.assertRaises(RuntimeError), transaction.atomic():
+                    record_event('agenda.criar')
+                    raise RuntimeError
+                publish.assert_not_called()
+            publish.assert_called_once_with(event.pk)
+
+    @override_settings(INOVALAB_NOTIFICATIONS_VERCEL=True)
+    def test_vercel_worker_retries_then_drains_remaining_deliveries(self):
+        self.subscribe('destino@example.test', 'agenda.criar')
+        self.configure_sender()
+        first = record_event('agenda.criar')
+        second = record_event('agenda.criar')
+        with patch('django.db.close_old_connections'):
+            with patch('inovalab_app.notificacoes.delivery.send_notification', side_effect=OSError):
+                with self.assertRaises(RetryAfter):
+                    process_notifications({'evento': first.pk})
+            self.assertEqual(second.entregas.get().tentativas, 0)
+            first.entregas.update(disponivel_em=timezone.now())
+            process_notifications({'schedule': 'recuperar-notificacoes'})
+        self.assertEqual(EntregaNotificacao.objects.filter(estado=EntregaNotificacao.Estado.ENVIADA).count(), 2)
+        self.assertEqual(len(mail.outbox), 2)

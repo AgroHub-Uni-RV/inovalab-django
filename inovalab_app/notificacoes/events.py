@@ -1,6 +1,7 @@
 from django.db import transaction
 
 from inovalab_app.notificacoes.catalog import EVENT_LABELS
+from inovalab_app.notificacoes.dispatch import dispatch_after_commit
 from inovalab_app.notificacoes.models import AssinaturaNotificacao, EntregaNotificacao, EventoNotificacao
 
 
@@ -18,8 +19,10 @@ def record_event(kind, *, actor=None, actor_label=None, details=None):
                                              dados=details or {})
     subscriptions = AssinaturaNotificacao.objects.filter(tipo=kind, destinatario__ativo=True).values_list(
         'destinatario_id', 'destinatario__email')
-    EntregaNotificacao.objects.bulk_create([
+    queued = EntregaNotificacao.objects.bulk_create([
         EntregaNotificacao(evento=event, destinatario_id=recipient_id, email=email)
         for recipient_id, email in subscriptions
     ])
+    if queued:
+        dispatch_after_commit(event.pk)
     return event

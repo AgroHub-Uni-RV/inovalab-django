@@ -7,7 +7,7 @@ name = "inovalab-app"
 version = "0.1.0"
 description = "Aplicativo Django do laboratório InovaLab com identidade fornecida pelo hospedeiro."
 requires-python = ">=3.10"
-dependencies = ["Django>=5.2,<6.2", "djangorestframework>=3.17,<3.19", "Pillow>=12,<13"]
+dependencies = ["Django>=5.2,<6.2", "djangorestframework>=3.17,<3.19", "Pillow>=12,<13", "cryptography>=51,<52"]
 
 [tool.setuptools.packages.find]
 include = ["inovalab_app*"]
@@ -15,3 +15,6 @@ exclude = ["inovalab_app.tests*"]
 
 [tool.setuptools.package-data]
 inovalab_app = ["templates/**/*", "static/**/*", "baseline_checks.json"]
+
+[[tool.vercel.subscribers]]
+entrypoint = "inovalab_app.notificacoes.vercel_worker:process_notifications"

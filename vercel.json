@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "django",
-  "buildCommand": "python scripts/vercel_build.py"
+  "buildCommand": "python scripts/vercel_build.py",
+  "schedules": {
+    "recuperar-notificacoes": {
+      "schedule": "*/30 * * * *",
+      "topic": "inovalab-notificacoes"
+    }
+  }
 }
