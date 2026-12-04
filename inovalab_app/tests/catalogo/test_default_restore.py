@@ -36,11 +36,12 @@ class DefaultEquipmentTests(TestCase):
 
     def test_restore_recovers_defaults_without_changing_custom_entries_or_ids(self):
         equipment = Equipamento.objects.get(codigo_inicial='impressora-3d')
-        original = (equipment.nome, equipment.descricao, bytes(equipment.foto_webp))
+        original = (equipment.nome, equipment.descricao, bytes(equipment.foto_webp), bytes(equipment.foto_miniatura_webp))
         equipment.nome = 'Nome editado'
         equipment.status = 'indisponivel'
         equipment.foto = ''
         equipment.foto_webp = b''
+        equipment.foto_miniatura_webp = b''
         equipment.save()
         delete_equipment(actor=self.admin, equipment_id=equipment.pk)
         custom = Equipamento.objects.create(nome='Equipamento personalizado', status='ocupado')
@@ -51,7 +52,8 @@ class DefaultEquipmentTests(TestCase):
         for _ in range(2):
             restore_default_equipment(actor=self.admin)
         equipment.refresh_from_db()
-        self.assertEqual((equipment.nome, equipment.descricao, bytes(equipment.foto_webp)), original)
+        self.assertEqual((equipment.nome, equipment.descricao, bytes(equipment.foto_webp),
+                          bytes(equipment.foto_miniatura_webp)), original)
         self.assertIsNone(equipment.excluido_em)
         self.assertEqual(equipment.status, 'disponivel')
         custom.refresh_from_db()

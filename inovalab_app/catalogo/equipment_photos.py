@@ -2,6 +2,7 @@ from pathlib import Path
 from io import BytesIO
 from urllib.parse import urlencode
 
+from PIL import Image, ImageOps
 from django.core.files import File
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
@@ -67,17 +68,37 @@ class EquipmentPhotoStorage(FileSystemStorage):
         return reverse('catalogo:equipment-photo') + '?' + urlencode({'arquivo': name})
 
 
-def to_webp(upload):
-    """Decode once at write time; serve the stored WebP without conversions."""
-    from PIL import Image, ImageOps, UnidentifiedImageError
+def _webp_bytes(image, *, quality):
+    output = BytesIO()
+    image.save(output, format='WEBP', quality=quality, method=6)
+    return output.getvalue()
+
+
+def _encode_thumbnail(image):
+    thumbnail = image.copy()
+    thumbnail.thumbnail((240, 180), Image.Resampling.LANCZOS)
+    return _webp_bytes(thumbnail, quality=75)
+
+
+def _photo_mode(image):
+    return 'RGBA' if image.mode in ('RGBA', 'LA', 'P') else 'RGB'
+
+
+def encode_equipment_thumbnail(source):
+    """Generate a thumbnail from a stored photo or a legacy media file."""
+    with Image.open(source) as image:
+        oriented = ImageOps.exif_transpose(image)
+        return _encode_thumbnail(oriented.convert(_photo_mode(oriented)))
+
+
+def encode_equipment_photo(upload):
+    """Decode an upload once and produce the full photo and its thumbnail."""
     try:
         upload.seek(0)
         with Image.open(upload) as image:
             image = ImageOps.exif_transpose(image)
             image.thumbnail((1920, 1920))
-            converted = image.convert('RGBA' if image.mode in ('RGBA', 'LA', 'P') else 'RGB')
-            output = BytesIO()
-            converted.save(output, format='WEBP', quality=85, method=6)
-            return output.getvalue()
-    except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError) as error:
+            converted = image.convert(_photo_mode(image))
+            return _webp_bytes(converted, quality=85), _encode_thumbnail(converted)
+    except (OSError, ValueError, Image.DecompressionBombError) as error:
         raise ValidationError({'foto': 'Envie uma imagem válida para a foto do equipamento.'}) from error

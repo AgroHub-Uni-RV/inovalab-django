@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from inovalab_app.adapters.host import is_business_admin
 from inovalab_app.catalogo.models import Equipamento
-from inovalab_app.catalogo.equipment_photos import to_webp
+from inovalab_app.catalogo.equipment_photos import encode_equipment_photo
 from inovalab_app.notificacoes.business_events import record_catalog_change
 from inovalab_app.notificacoes.events import record_event
 
@@ -38,8 +38,9 @@ def save_entry(*, actor, model, data: Mapping, instance=None):
             if value is False or value == '':
                 entry.foto = ''
                 entry.foto_webp = b''
+                entry.foto_miniatura_webp = b''
             elif value is not None and not getattr(value, '_committed', False):
-                entry.foto_webp = to_webp(value)
+                entry.foto_webp, entry.foto_miniatura_webp = encode_equipment_photo(value)
                 entry.foto = f'banco/{uuid4().hex}.webp'
         else:
             setattr(entry, field, value)

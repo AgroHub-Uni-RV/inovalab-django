@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Q
 from django.http import FileResponse, Http404
 from io import BytesIO
 from django.shortcuts import get_object_or_404, render
@@ -17,7 +18,7 @@ class CatalogContextMixin:
     category = ''
 
     def get_queryset(self):
-        return super().get_queryset().filter(excluido_em__isnull=True).defer('foto_webp')
+        return super().get_queryset().filter(excluido_em__isnull=True).defer('foto_webp', 'foto_miniatura_webp')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -45,6 +46,9 @@ class BusinessAdminRequiredMixin:
 class CatalogListView(LoginRequiredMixin, CatalogContextMixin, ListView):
     template_name = 'inovalab_app/catalogo/list.html'
     paginate_by = 25
+
+    def get_queryset(self):
+        return super().get_queryset().annotate(has_thumbnail=~Q(foto_miniatura_webp=b''))
 
 
 class CatalogDetailView(LoginRequiredMixin, CatalogContextMixin, DetailView):
@@ -93,15 +97,23 @@ class EquipmentPhotoView(LoginRequiredMixin, View):
         name = request.GET.get('arquivo', '')
         if not name:
             raise Http404
-        equipment = get_object_or_404(Equipamento, foto=name)
+        if request.GET.get('miniatura') == '1':
+            thumbnails = Equipamento.objects.only('foto_miniatura_webp').exclude(foto_miniatura_webp=b'')
+            equipment = get_object_or_404(thumbnails, foto=name, excluido_em__isnull=True)
+            return _webp_response(equipment.foto_miniatura_webp)
+        equipment = get_object_or_404(Equipamento.objects.defer('foto_miniatura_webp'), foto=name)
         return equipment_photo_response(equipment)
+
+
+def _webp_response(content):
+    response = FileResponse(BytesIO(bytes(content)), content_type='image/webp')
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
 
 
 def equipment_photo_response(equipment):
     if equipment.foto_webp:
-        response = FileResponse(BytesIO(bytes(equipment.foto_webp)), content_type='image/webp')
-        response['X-Content-Type-Options'] = 'nosniff'
-        return response
+        return _webp_response(equipment.foto_webp)
     try:
         stream = equipment.foto.open('rb')
     except OSError as error:

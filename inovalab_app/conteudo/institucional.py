@@ -22,7 +22,7 @@ def _page(request, template, local, **extra):
     return render(request, 'inovalab_app/conteudo/institucional/'+template+'.html', {
         'local': local, 'hero_banner': hero,
         'inovalab_stats': INOVALAB_STATS,
-        'featured_equipment': Equipamento.objects.filter(excluido_em__isnull=True).defer('foto_webp'),
+        'featured_equipment': Equipamento.objects.filter(excluido_em__isnull=True).defer('foto_webp', 'foto_miniatura_webp'),
         'about_timeline': ABOUT_TIMELINE, 'team_members': TEAM_MEMBERS, 'services': SERVICES,
         **extra,
     })
@@ -36,7 +36,7 @@ def inicio(request):
 
 @require_safe
 def equipment_photo(request, pk):
-    equipment = get_object_or_404(Equipamento, pk=pk, excluido_em__isnull=True)
+    equipment = get_object_or_404(Equipamento.objects.defer('foto_miniatura_webp'), pk=pk, excluido_em__isnull=True)
     if not equipment.foto:
         from django.http import Http404
         raise Http404

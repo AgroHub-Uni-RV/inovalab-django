@@ -8,8 +8,8 @@
     <thead><tr><th scope="col">Nome</th><th scope="col">Status</th>{% if can_manage %}<th scope="col">Ações</th>{% endif %}</tr></thead>
     <tbody>{% for entry in object_list %}<tr>
       <td><a class="cell-name" href="{% url detail_url_name entry.pk %}">
-        {% if entry.foto %}
-          <img class="equipment-thumbnail" src="{{ entry.foto.url }}" width="80" height="60" alt="" loading="lazy">
+        {% if entry.foto and entry.has_thumbnail %}
+          <img class="equipment-thumbnail" src="{{ entry.foto.url }}&amp;miniatura=1" width="80" height="60" alt="" loading="lazy">
         {% else %}
           <span class="equipment-thumbnail">{% include 'inovalab_app/shared/icon.html' with name='image' %}</span>
         {% endif %}
