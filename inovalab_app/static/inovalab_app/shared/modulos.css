@@ -175,17 +175,18 @@
 .monthly-calendar { min-width:840px; }
 .agenda-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
 .agenda-week.weekday-row { background:#f4f4f4; color:var(--navy); font-size:var(--font-section); font-weight:800; text-align:center; margin:0 calc(-1 * var(--space-5)); padding:var(--space-6) var(--space-5); }
-.agenda-day { padding:var(--space-2); border-right:2px solid var(--navy); border-bottom:2px solid var(--navy); min-height:220px; min-width:0; }
+.agenda-day { padding:var(--space-2); border-right:1px solid #e1e4eb; border-bottom:1px solid #e1e4eb; min-height:220px; min-width:0; }
 .agenda-day:last-child { border-right:0; }
 .agenda-week:last-child .agenda-day { border-bottom:0; }
 .agenda-day time { font-size:var(--font-section); font-weight:600; display:block; color:var(--navy); margin:0 0 var(--space-3); }
 .agenda-day.sunday time { color:#70ad25; }
-.agenda-day.outside-month { background:#d5d5d5; }
+.agenda-day.outside-month { background:#f5f6f9; }
 .agenda-day.outside-month time { color:#666; }
-.calendar-booking { background:var(--navy); color:white; display:flex; flex-direction:column; gap:var(--space-2); border-radius:var(--radius-card); padding:var(--space-3); font-size:var(--font-small); margin-bottom:var(--space-2); overflow-wrap:anywhere; }
-.calendar-booking.servico { background:#76b82a; color:#173600; }
-.calendar-booking.equipamento { background:#e91e27; }
-.calendar-booking span { font-size:var(--font-caption); line-height:1.4; }
+.calendar-booking, .calendar-key .booking-category-key { background:var(--booking-color,var(--navy)); color:white; }
+.calendar-booking.servico, .booking-category-key.servico { --booking-color:#653782; }
+.calendar-booking.equipamento, .booking-category-key.equipamento { --booking-color:#84511d; }
+.calendar-booking { display:flex; flex-direction:column; gap:var(--space-2); border-radius:var(--radius-small); padding:var(--space-3); font-size:var(--font-small); margin-bottom:var(--space-2); overflow-wrap:anywhere; }
+.calendar-booking span { font-size:var(--font-small); line-height:1.4; }
 .calendar-overflow { display:block; font-size:var(--font-small); font-weight:600; color:var(--navy); padding:var(--space-2) 0; }
 .calendar-key { display:flex; gap:var(--space-4); flex-wrap:wrap; margin:var(--space-5) 0 var(--space-10); }
 .agenda-page .page-heading { flex-wrap:wrap; gap:var(--space-4); margin-bottom:var(--space-6); }
@@ -206,7 +207,7 @@
 .agenda-page .agenda-day.is-today { background:#fff5df; }
 .agenda-page .agenda-day.is-today time { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); color:var(--ink); }
 .agenda-page .agenda-today-label { font-size:var(--font-small); }
-.agenda-page .calendar-event { position:relative; display:block; margin-bottom:var(--space-2); padding:var(--space-2); border-radius:var(--radius-small); background:#eb1b23; color:white; font-size:var(--font-small); font-weight:600; overflow-wrap:anywhere; }
+.agenda-page .calendar-event { position:relative; display:block; margin-bottom:var(--space-2); padding:var(--space-2); border-radius:var(--radius-small); background:#b51e2a; color:white; font-size:var(--font-small); font-weight:600; overflow-wrap:anywhere; }
 .agenda-page .calendar-notice { margin:0 0 var(--space-4); padding:0; }
 .agenda-page .calendar-booking { gap:var(--space-1); padding:var(--space-2); }
 .agenda-page .calendar-key { margin:var(--space-4) 0 var(--space-6); }

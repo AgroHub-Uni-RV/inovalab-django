@@ -29,7 +29,7 @@
     <div class="card-action"><a class="outline-button" href="{% url 'agenda:create' %}">{% if is_business_admin %}+Novo agendamento{% else %}+Solicitar agendamento{% endif %}</a></div>
   </section>
   <section class="calendar-panel" aria-label="Calendário dos próximos seis meses">
-    <div class="calendar-top"><ul class="calendar-legend"><li><span class="swatch recess" aria-hidden="true"></span>Recesso</li><li><span class="swatch holiday" aria-hidden="true"></span>Feriado</li><li><span class="swatch event" aria-hidden="true"></span>Evento</li></ul><a class="calendar-more" href="{% url 'agenda:list' %}">Ver mais</a></div>
+    <div class="calendar-top"><ul class="calendar-legend"><li><span class="swatch recess" aria-hidden="true"></span>Recesso</li><li><span class="swatch holiday" aria-hidden="true"></span>Feriado</li><li><span class="swatch event" aria-hidden="true"></span>Evento</li></ul><a class="calendar-more" href="{% url 'agenda:create' %}">Agendar</a></div>
     {% if events_unavailable %}<p class="calendar-notice" role="status">Não foi possível carregar os eventos do AgroHub. Tente atualizar a página.</p>{% endif %}
     <div class="calendar-scroll" tabindex="0" aria-label="Meses do calendário">
       {% for month in months %}<section class="month-card" aria-label="{{ month.name }} de {{ month.year }}">

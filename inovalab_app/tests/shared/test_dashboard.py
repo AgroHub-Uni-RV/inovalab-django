@@ -46,6 +46,10 @@ class DashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return response
 
+    def test_dashboard_calendar_opens_booking_creation(self):
+        response = self.panel()
+        self.assertContains(response, '<a class="calendar-more" href="/agenda/novo/">Agendar</a>', html=True)
+
     def test_anonymous_and_inactive_redirect(self):
         self.assertEqual(self.client.get('/painel/').status_code, 302)
         self.client.force_login(self.user)

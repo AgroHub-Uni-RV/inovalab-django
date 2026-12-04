@@ -22,6 +22,13 @@
     </div>{% endfor %}
   </div>
 </div>
-<div class="calendar-key" role="group" aria-label="Legenda do calendário"><span class="badge available">Serviços</span><span class="badge demanda">Visitas</span><span class="badge calendar-category"><span class="swatch event" aria-hidden="true"></span>Evento</span><span class="badge calendar-category"><span class="swatch recess" aria-hidden="true"></span>Recesso</span><span class="badge calendar-category"><span class="swatch holiday" aria-hidden="true"></span>Feriado</span></div>
+<div class="calendar-key" role="group" aria-label="Legenda do calendário">
+  <span class="badge booking-category-key servico">Serviços</span>
+  <span class="badge booking-category-key visita">Visitas</span>
+  <span class="badge booking-category-key equipamento">Equipamentos</span>
+  <span class="badge calendar-category"><span class="swatch event" aria-hidden="true"></span>Evento</span>
+  <span class="badge calendar-category"><span class="swatch recess" aria-hidden="true"></span>Recesso</span>
+  <span class="badge calendar-category"><span class="swatch holiday" aria-hidden="true"></span>Feriado</span>
+</div>
 <h2 id="reservas">Agendamentos · {{ paginator.count }}</h2><div class="table-wrapper" tabindex="0" role="region" aria-label="Lista de agendamentos"><table><thead><tr><th>Objeto</th><th>Prazo / período</th><th>Criado por</th><th>Situação</th><th>Ações</th></tr></thead><tbody>{% for booking in object_list %}<tr><td><a href="{{ booking.get_absolute_url }}">{{ booking.objeto_nome }}</a>{% if booking.categoria == 'espaco' %}<br>{{ booking.categoria_display }}{% endif %}</td><td>{% if booking.categoria == 'servico' %}Prazo: {{ booking.servico.prazo|date:'d/m/Y H:i' }}{% else %}{{ booking.inicio|date:'d/m/Y H:i' }}<br>até {{ booking.fim|date:'d/m/Y H:i' }}{% endif %}</td><td>{{ booking.criador_nome }}</td><td><span class="badge booking-status {{ booking.situacao }}">{{ booking.get_situacao_display }}</span>{% include 'inovalab_app/agenda/execution_badges.html' %}</td><td><a href="{{ booking.get_absolute_url }}">Ver detalhes</a>{% if is_business_admin and booking.categoria != 'equipamento' and not booking.recebido_agrohub %} · <a href="{% url 'agenda:update' booking.categoria booking.pk %}">Editar</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Nenhum agendamento neste filtro.</td></tr>{% endfor %}</tbody></table></div>{% include 'inovalab_app/shared/pagination.html' %}
 {% endblock %}
