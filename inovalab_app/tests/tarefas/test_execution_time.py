@@ -54,6 +54,11 @@ class ExecutionTimeTests(TaskFixtures, TestCase):
         self.mine.refresh_from_db()
         self.assertEqual(self.mine.execution_seconds(), 30)
 
+    def test_detail_clock_shows_an_unstarted_task_without_javascript(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(f'/tarefas/{self.mine.pk}/')
+        self.assertContains(response, '>Ainda não iniciada</span>')
+
     def test_long_duration_does_not_wrap_at_24_hours_and_topbar_has_clock(self):
         self.mine.tempo_criacao = timedelta(hours=125, seconds=9)
         self.mine.save(update_fields=['tempo_criacao'])

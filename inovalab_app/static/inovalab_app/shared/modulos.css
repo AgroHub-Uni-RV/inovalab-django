@@ -260,6 +260,10 @@
 .sheet-detail-topbar .task-actions { min-width:0; max-width:100%; }
 .sheet-detail-topbar .task-status-form { display:grid; grid-template-columns:auto minmax(100px,160px) auto; align-items:center; gap:var(--space-3); margin:0; }
 .task-status-form label { font-size:var(--font-label); font-weight:600; }
+.task-status-form select:has(option[value=demanda]:checked), .task-status-form option[value=demanda] { background:#ffe4e7; color:#981925; }
+.task-status-form select:has(option[value=criacao]:checked), .task-status-form option[value=criacao] { background:#e1edff; color:#184488; }
+.task-status-form select:has(option[value=avaliacao]:checked), .task-status-form option[value=avaliacao] { background:#ffeddc; color:#8a3d06; }
+.task-status-form select:has(option[value=concluido]:checked), .task-status-form option[value=concluido] { background:#e7f5de; color:#31651e; }
 .sheet-detail-topbar .task-status-form button { padding-inline:var(--space-4); white-space:nowrap; }
 .sheet-layout { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(0,1fr); gap:var(--space-6); padding:var(--space-10); }
 .sheet-content { min-width:0; }

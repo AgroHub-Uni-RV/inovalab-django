@@ -9,8 +9,9 @@
     const running = timer.dataset.running === 'true';
     const render = () => {
       const total = initial + (running ? Math.floor((performance.now() - started) / 1000) : 0);
-      timer.textContent = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60]
-        .map(value => String(value).padStart(2, '0')).join(':');
+      timer.textContent = total === 0 ? timer.dataset.emptyLabel :
+        [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60]
+          .map(value => String(value).padStart(2, '0')).join(':');
     };
     let interval;
     const resume = () => {

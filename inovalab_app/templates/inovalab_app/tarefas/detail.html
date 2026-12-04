@@ -1,16 +1,20 @@
 {% extends 'inovalab_app/tarefas/base.html' %}
 {% load static %}
-{% block extra_head %}<script src="{% static 'inovalab_app/tarefas/timer.js' %}?v=20261011-autosave" defer></script><script src="{% static 'inovalab_app/tarefas/status-autosave.js' %}" defer></script>{% endblock %}
+{% block extra_head %}<script src="{% static 'inovalab_app/tarefas/timer.js' %}?v=20261204-rotulo" defer></script><script src="{% static 'inovalab_app/tarefas/status-autosave.js' %}" defer></script>{% endblock %}
 {% block content_class %}module-page detail-page{% endblock %}
 {% block content %}
 <div class="detail-sheet">
   <div class="sheet-topbar sheet-detail-topbar">
     <div class="sheet-topbar-content">
-      <span class="sheet-meta task-timer" title="Tempo em Criação{% if task.status != 'criacao' %} · pausado{% endif %}">{% include 'inovalab_app/shared/icon.html' with name='clock' %}<span class="sr-only">Tempo em Criação: </span><span data-task-timer data-seconds="{{ execution_seconds }}" data-running="{% if task.criacao_desde %}true{% else %}false{% endif %}">{{ task.tempo_execucao }}</span></span>
+      {% with empty_label='Ainda não iniciada' %}
+        <span class="sheet-meta task-timer" title="Tempo em Criação{% if execution_seconds and not task.criacao_desde %} · pausado{% endif %}">
+          {% include 'inovalab_app/shared/icon.html' with name='clock' %}
+          <span class="sr-only">Tempo em Criação: </span><span data-task-timer data-seconds="{{ execution_seconds }}" data-running="{{ task.criacao_desde|yesno:'true,false' }}" data-empty-label="{{ empty_label }}">{% if execution_seconds %}{{ task.tempo_execucao }}{% else %}{{ empty_label }}{% endif %}</span>
+        </span>
+      {% endwith %}
       <div class="task-actions"><form class="task-status-form" data-status-autosave data-task-id="{{ task.pk }}" data-api-url="{% url 'tarefa-transicoes' task.pk %}" data-detail-url="{% url 'tarefas:detail' task.pk %}" action="{% url 'tarefas:transition' task.pk %}" method="post">{% csrf_token %}{{ status_form.versao }}{{ status_form.status.label_tag }}{{ status_form.status }}<button class="task-status-save" type="submit"{% if not can_transition %} disabled{% endif %}>Salvar status</button></form></div>
       <span class="sheet-meta">{% include 'inovalab_app/shared/icon.html' with name='profile' %}<span class="sheet-meta-text"><span class="sr-only">Responsáveis: </span>{{ task.responsaveis_nomes }}</span></span>
       <span class="sheet-meta sheet-date">{% include 'inovalab_app/shared/icon.html' with name='calendar' %}<span class="sr-only">Prazo do serviço: </span>{{ task.prazo|date:'d.m.Y'|default:'Sem prazo' }}</span>
-      <span class="badge {{ task.status }}">{{ task.get_status_display }}</span>
     </div>
     <a class="sheet-close" href="{% url 'tarefas:board' %}" aria-label="Voltar ao quadro">&times;</a>
   </div>
