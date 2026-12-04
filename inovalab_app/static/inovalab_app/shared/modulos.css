@@ -152,9 +152,17 @@
 .task-move-form { display:flex; align-items:center; gap:var(--space-2); flex-basis:100%; min-width:0; }
 .task-move-form select { min-width:0; width:0; flex:1; min-height:44px; padding:8px; border:1px solid var(--border,#ccc); border-radius:var(--radius-control,8px); font:inherit; font-size:var(--font-caption); background:white; color:var(--navy); }
 .module-page .task-move-form button[type=submit] { min-height:44px; padding:8px 10px; font-size:var(--font-caption); background:white; color:var(--navy); flex-shrink:0; }
-.task-drag-handle { display:none; cursor:grab; user-select:none; font-size:24px; padding:8px 4px; }
-@media (hover:hover) and (pointer:fine) { .task-moves-enabled .task-drag-handle { display:block; } }
-.task-drag-handle:active { cursor:grabbing; }
+@media (min-width:761px) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse)) {
+  .kanban-card[draggable=true] { position:relative; cursor:grab; }
+  .kanban-card.task-dragging { cursor:grabbing; }
+  .kanban-card[draggable=true] .task-move-form:not(:focus-within) {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+}
 .task-drop-allowed { outline:2px dashed var(--navy); outline-offset:2px; }
 .task-drop-active { background:#eef3ff; outline-style:solid; }
 .task-dragging, .kanban-card[aria-busy=true] { opacity:.65; }

@@ -1,7 +1,9 @@
 (() => {
   const main = document.getElementById('main');
   if (!main?.querySelector('.task-board')) return;
-  document.documentElement.classList.add('task-moves-enabled');
+  const enableDrag = () => main.querySelectorAll('[data-task-drag]').forEach(card => { card.draggable = true; });
+  enableDrag();
+  new MutationObserver(enableDrag).observe(main, {childList: true, subtree: true});
   const feedback = document.createElement('div');
   feedback.id = 'task-board-feedback';
   feedback.className = 'task-board-feedback';
@@ -90,9 +92,8 @@
     if (form.checkValidity()) save(form.closest('[data-task-id]'), form.elements.status.value);
   });
   document.addEventListener('dragstart', event => {
-    const handle = event.target.closest('[data-task-drag]');
-    if (!handle) return;
-    const card = handle.closest('[data-task-id]');
+    const card = event.target;
+    if (!card.matches('[data-task-drag]')) return;
     if (pending.has(card.dataset.taskId)) {event.preventDefault(); return;}
     dragged = card;
     card.classList.add('task-dragging');

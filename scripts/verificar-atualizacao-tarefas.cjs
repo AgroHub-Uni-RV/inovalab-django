@@ -29,7 +29,7 @@ const legacyFilters = execFileSync('git',['show','bb5e9c9:inovalab_app/static/in
       await page.locator('.module-tabs a').first().click();
       await page.waitForFunction(()=>document.querySelectorAll('[data-task-column]').length===4);
       const saved = page.waitForResponse(response=>response.url()===apiURL && response.request().method()==='POST');
-      await page.locator(`[data-task-id="${id}"] [data-task-drag]`).dragTo(page.locator('[data-task-column="criacao"] .column-cards'));
+      await page.locator(`[data-task-id="${id}"] .kanban-icon`).dragTo(page.locator('[data-task-column="criacao"] .column-cards'));
       const afterWrite = await saved;
       assert.equal(afterWrite.status(),200);
       const after = await (await context.request.get(detailURL)).json();

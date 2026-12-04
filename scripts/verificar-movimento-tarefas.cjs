@@ -53,6 +53,10 @@ if (!root || !session) throw new Error('Defina TASK_TEST_BASE_URL e TASK_TEST_SE
     let navigations = 0;
     page.on('request',request => {if(request.isNavigationRequest()) navigations++;});
     const before = await getTask();
+    const title = page.locator(selector+' h3 a');
+    await title.focus();
+    await title.press('Tab');
+    assert.equal(await page.locator(selector+' select').evaluate(field => field === document.activeElement), true);
     const controlSizes = await page.locator(selector+' form').evaluate(form=>{
       const select=form.querySelector('select').getBoundingClientRect();
       const button=form.querySelector('button').getBoundingClientRect();
@@ -60,7 +64,7 @@ if (!root || !session) throw new Error('Defina TASK_TEST_BASE_URL e TASK_TEST_SE
     });
     assert(controlSizes.selectWidth>=100,'O seletor deve comportar Mover para… nas quatro colunas');
     assert.equal(controlSizes.selectHeight,controlSizes.buttonHeight,'Seletor e botão devem ter a mesma altura');
-    await page.locator(selector+' [data-task-drag]').dragTo(page.locator('[data-task-column="criacao"] .column-cards'));
+    await title.dragTo(page.locator('[data-task-column="criacao"] .column-cards'));
     await waitBoard('criacao');
     const after = await getTask();
     assert.equal(after.versao,before.versao+1);
