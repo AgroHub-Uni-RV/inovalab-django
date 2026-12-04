@@ -3,4 +3,24 @@
 {% block content %}<div class="page-heading"><h1>Infraestrutura</h1>{% if can_manage %}<a class="primary-button" href="{{ create_url }}">Novo {{ singular_title }} {% include 'inovalab_app/shared/icon.html' with name='plus' %}</a>{% endif %}</div>
 {% if can_manage %}<p><a class="secondary-button" href="{% url 'catalogo:equipamentos-restore' %}">Restaurar equipamentos padrão</a></p>{% endif %}
 
-<div class="table-wrapper" role="region" aria-label="Cadastros do catálogo" tabindex="0"><table><thead><tr><th scope="col">Nome</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead><tbody>{% for entry in object_list %}<tr><td><a href="{% url detail_url_name entry.pk %}">{{ entry.nome }}</a></td><td><span class="badge {% if entry.status == 'disponivel' %}available{% else %}unavailable{% endif %}">{{ entry.get_status_display }}</span></td><td><div class="icon-actions"><a href="{% url detail_url_name entry.pk %}">{% include 'inovalab_app/shared/icon.html' with name='eye' %}Visualizar</a>{% if can_manage %}<a href="{% url update_url_name entry.pk %}">{% include 'inovalab_app/shared/icon.html' with name='edit' %}Editar</a><a href="{% url delete_url_name entry.pk %}">{% include 'inovalab_app/shared/icon.html' with name='trash' %}Excluir</a>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="3">Nenhum cadastro encontrado.</td></tr>{% endfor %}</tbody></table></div>{% include 'inovalab_app/shared/pagination.html' %}{% endblock %}
+<div class="table-wrapper" role="region" aria-label="Cadastros do catálogo" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Nome</th><th scope="col">Status</th>{% if can_manage %}<th scope="col">Ações</th>{% endif %}</tr></thead>
+    <tbody>{% for entry in object_list %}<tr>
+      <td><a class="cell-name" href="{% url detail_url_name entry.pk %}">
+        {% if entry.foto %}
+          <img class="equipment-thumbnail" src="{{ entry.foto.url }}" width="80" height="60" alt="" loading="lazy">
+        {% else %}
+          <span class="equipment-thumbnail">{% include 'inovalab_app/shared/icon.html' with name='image' %}</span>
+        {% endif %}
+        {{ entry.nome }}</a></td>
+      <td><span class="badge {% if entry.status == 'disponivel' %}available{% else %}unavailable{% endif %}">{{ entry.get_status_display }}</span></td>
+      {% if can_manage %}<td><div class="icon-actions">
+        <a href="{% url update_url_name entry.pk %}">{% include 'inovalab_app/shared/icon.html' with name='edit' %}Editar</a>
+        <a href="{% url delete_url_name entry.pk %}">{% include 'inovalab_app/shared/icon.html' with name='trash' %}Excluir</a>
+      </div></td>{% endif %}
+    </tr>{% empty %}<tr><td colspan="{{ can_manage|yesno:'3,2' }}">Nenhum cadastro encontrado.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include 'inovalab_app/shared/pagination.html' %}
+{% endblock %}

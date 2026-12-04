@@ -24,6 +24,7 @@ class EquipmentPhotoTests(TestCase):
         for machine in Equipamento.objects.filter(codigo_inicial__isnull=False):
             self.assertTrue(machine.foto)
             self.assertTrue(machine.foto.name.endswith('.webp'))
+            self.assertContains(response, machine.foto.url)
             self.assertContains(self.client.get(f'/catalogo/equipamentos/{machine.pk}/'), machine.foto.url)
             photo = self.client.get(machine.foto.url)
             self.assertEqual(photo.status_code, 200)

@@ -76,7 +76,10 @@
 .module-page .booking-review-actions button[type=submit], .module-page .booking-review-actions a.primary-button { min-height:var(--space-10); font-size:var(--font-label); padding:var(--space-2) var(--space-3); }
 .module-page .booking-review-actions button.secondary-button { background:white; color:var(--navy); }
 .cell-name { display:flex; align-items:center; gap:var(--space-6); font-weight:700; }
-.material-thumbnail { background:#d9d9d9; height:76px; width:76px; flex-shrink:0; }
+.material-thumbnail, .equipment-thumbnail { display:grid; place-items:center; background:var(--lavender); color:var(--navy); border-radius:var(--radius-small); flex-shrink:0; }
+.material-thumbnail { height:76px; width:76px; }
+.material-thumbnail .icon { width:32px; height:32px; }
+.equipment-thumbnail { width:80px; height:60px; object-fit:contain; }
 .icon-actions { display:flex; align-items:center; gap:var(--space-4); flex-wrap:wrap; }
 .icon-actions a { display:inline-flex; flex-direction:column; align-items:center; gap:var(--space-2); color:var(--navy); font-size:var(--font-small); }
 .icon-actions .icon { width:30px; height:30px; }
