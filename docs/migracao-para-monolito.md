@@ -1,6 +1,6 @@
 # Diretrizes para a futura migração ao monólito UniRV
 
-Orientação registrada pelo responsável em 07/10/2026. Trata-se de uma decisão para a futura integração deste sistema ao repositório `unirv-monolith`, sem mudança no comportamento do InovaLab separado.
+Em 04/12/2026, o responsável autorizou a incorporação deste sistema ao `AgroHub-Uni-RV/unirv-monolith`. Este repositório fornece o InovaLab oficial, que assume a operação no endereço `/InovaLab/`. Os apps `apps.inovalab` e `apps.labmaker` do monólito serão aposentados. As regras abaixo orientam o corte e a transferência de dados.
 
 ## Identidade compartilhada
 
@@ -18,8 +18,13 @@ Reutilizar a autenticação e a sessão compartilhadas do Django no monólito. P
 
 O responsável relata que o campo `roles` retornou vazio e precisou ser preenchido manualmente no Django Admin do monólito para liberar os acessos atuais. Esse relato motiva a orientação futura; não autoriza trocar a fonte de autorização do sistema separado nesta entrega.
 
-## Escopo desta anotação
+## Plano de implementação
 
-Esta entrega modifica somente documentação. A autenticação pela API do AgroHub, a sincronização de papéis, o modelo `accounts.User` e as permissões atuais permanecem em vigor enquanto o sistema estiver separado. A transferência de dados e a alteração dos fluxos serão uma etapa futura, solicitada pelo responsável.
+1. Em uma branch do monólito, instalar uma revisão fixa de `inovalab-app`. Montar o pacote em `/InovaLab/`, com a sessão de Accounts, foto de perfil, eventos públicos do Ecosystem e contato do monólito. Usar staff ativo para a operação e superusuário ativo para a administração do laboratório. Configurar o processamento local das notificações de e-mail.
+2. Trocar a navegação e os acessos no perfil e no Django Admin. Redirecionar URLs antigas somente onde existe destino equivalente; aposentar as demais rotas e a API do LabMaker. Preservar a agenda compartilhada do monólito e os demais portais. Manter as tabelas dos apps legados disponíveis para o inventário, a retenção e o rollback.
+3. Inventariar o banco e a mídia do InovaLab atual e os registros dos dois apps antigos no monólito. Para os dados do InovaLab oficial, cruzar as referências de usuário com `agrohub_id` e exigir mapeamento explícito quando não houver correspondência. Preservar IDs, datas, vínculos, históricos e arquivos. Para registros antigos do monólito sem equivalente direto, como orçamentos e publicações, definir o destino com o responsável antes de excluir ou converter qualquer dado.
+4. Ensaiar a transferência em bancos e mídias de teste. Conferir permissões, reservas, tarefas, catálogo, estoque, banners, contato, notificações e navegação entre os portais. Para o corte, pausar a escrita e as filas do InovaLab independente, fazer backups verificáveis, transferir o delta final, conferir os registros e ativar o InovaLab no monólito. Manter a revisão anterior e o backup até validar o corte.
+
+A autenticação pela API do AgroHub, a sincronização de papéis e o modelo `accounts.User` continuam em uso na instalação independente durante a transição.
 
 Referências examinadas no monólito: `config/settings/auth.py`, `apps/accounts/models.py`, `apps/common/access.py` e `apps/labmaker/api/permissions.py`.
