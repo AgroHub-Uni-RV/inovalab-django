@@ -62,7 +62,7 @@ class BannerSerializer(StrictPayloadMixin, serializers.Serializer):
     fim_exibicao = AwareDateTimeField(required=False, allow_null=True)
     versao = StrictIntegerField(min_value=1, max_value=9223372036854775806, required=False)
 
-    def get_imagem_url(self, obj):
+    def get_imagem_url(self, obj) -> str:
         return image_url(obj)
 
     def validate(self, attrs):
@@ -104,8 +104,8 @@ class PublicBannerSerializer(serializers.Serializer):
     local = serializers.CharField(read_only=True)
     ordem = serializers.IntegerField(read_only=True)
 
-    def get_texto_alternativo(self, obj):
+    def get_texto_alternativo(self, obj) -> str:
         return obj.texto_alternativo or obj.titulo
 
-    def get_imagem_url(self, obj):
+    def get_imagem_url(self, obj) -> str:
         return image_url(obj)
