@@ -55,10 +55,10 @@ class TaskSerializer(StrictPayloadMixin, serializers.ModelSerializer):
 
     servico = serializers.IntegerField(source='servico_id', read_only=True)
 
-    def get_acoes_permitidas(self, task):
+    def get_acoes_permitidas(self, task) -> list[str]:
         return allowed_actions(self.context['request'].user, task)
 
-    def get_tempo_execucao_segundos(self, task):
+    def get_tempo_execucao_segundos(self, task) -> int:
         return task.execution_seconds()
 
     def validate(self, attrs):
